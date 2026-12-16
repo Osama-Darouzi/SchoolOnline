@@ -24,9 +24,14 @@ public class StudentRegistry {
     /**
      * Add a student to the registry
      */
-    public void addStudent(Student student) {
+    public void addStudent(Student student) 
+    {
         if (student == null) {
             throw new IllegalArgumentException("Student cannot be null");
+        }
+        if(!student.isValidId())
+        {
+            throw new IllegalArgumentException("Invalid Student Id");
         }
         if (!student.isValidEmail()) {
             throw new IllegalArgumentException("Invalid email format");

@@ -9,7 +9,7 @@ import java.util.Objects;
  * - toString() method
  * - equals() and hashCode() methods
  */
-public class Student {
+public class Student implements Comparable<Student> {
     private String studentId;
     private String name;
     private String email;
@@ -73,6 +73,16 @@ public class Student {
         return email != null && email.contains("@") && email.contains(".");
     }
     
+    public static boolean isValidId(String Id)
+    {
+        return Id.startsWith("STU");
+    }
+
+    public boolean isValidId()
+    {
+        return isValidId(studentId);
+    }
+
     @Override
     public String toString() {
         return String.format("Student{id='%s', name='%s', email='%s', gpa=%.2f}", 
@@ -90,5 +100,18 @@ public class Student {
     @Override
     public int hashCode() {
         return Objects.hash(studentId);
+    }
+
+    @Override
+    public int compareTo(Student other) {
+        int cmp = Double.compare(other.gpa, gpa);
+        if(cmp != 0) 
+            return cmp;
+
+        cmp = name.compareTo(other.name);
+        if(cmp != 0)
+            return cmp;
+
+        return studentId.compareTo(other.studentId);
     }
 }
