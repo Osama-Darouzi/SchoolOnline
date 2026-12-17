@@ -21,7 +21,7 @@ public class StudentTest {
     
     @BeforeEach
     public void setUp() {
-        student = new Student("STU001", "John Doe", "john@school.edu");
+        student = new Student("STU001", "John Doe",16 , "john@school.edu");
     }
     
     @Test
@@ -33,13 +33,26 @@ public class StudentTest {
         assertEquals("john@school.edu", student.getEmail());
         assertEquals(0.0, student.getGpa());
     }
+
+    @Test
+    @DisplayName("Should validate age correctly")
+    public void testAgeValidation() 
+    {
+        assertDoesNotThrow(() -> student.setAge(16));
+        assertDoesNotThrow(() -> student.setAge(50));
+        assertDoesNotThrow(() -> student.setAge(100));
+
+        assertThrows(IllegalArgumentException.class, () -> student.setAge(15));
+        assertThrows(IllegalArgumentException.class, () -> student.setAge(101));
+        assertThrows(IllegalArgumentException.class, () -> student.setAge(-5));
+    }
     
     @Test
     @DisplayName("Should validate email format")
     public void testEmailValidation() {
         assertTrue(student.isValidEmail());
         
-        Student invalidStudent = new Student("STU002", "Jane Doe", "invalid-email");
+        Student invalidStudent = new Student("STU002", "Jane Doe", 16, "invalid-email");
         assertFalse(invalidStudent.isValidEmail());
     }
     
@@ -88,8 +101,8 @@ public class StudentTest {
     @Test
     @DisplayName("Should compare students by ID")
     public void testEqualsAndHashCode() {
-        Student student2 = new Student("STU001", "Different Name", "different@school.edu");
-        Student student3 = new Student("STU002", "John Doe", "john@school.edu");
+        Student student2 = new Student("STU001", "Different Name", 17, "different@school.edu");
+        Student student3 = new Student("STU002", "John Doe", 16, "john@school.edu");
         
         assertEquals(student, student2);
         assertNotEquals(student, student3);

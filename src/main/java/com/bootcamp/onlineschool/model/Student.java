@@ -17,26 +17,25 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public class Student implements Comparable<Student> {
     private String studentId;
     private String name;
+    private int age;
     private String email;
     private double gpa;
 
     @JsonCreator
     public Student() {
-        
+        this("STU000", "Unknown", 0, "unknown@example.com", 0.0);
     }
     
     // Constructor with required fields
-    public Student(String studentId, String name, String email) {
-        this.studentId = studentId;
-        this.name = name;
-        this.email = email;
-        this.gpa = 0.0;
+    public Student(String studentId, String name, int age, String email) {
+        this(studentId, name, age, email, 0.0);
     }
     
     // Constructor with all fields
-    public Student(String studentId, String name, String email, double gpa) {
+    public Student(String studentId, String name, int age, String email, double gpa) {
         this.studentId = studentId;
         this.name = name;
+        this.age = age;
         this.email = email;
         this.gpa = gpa;
     }
@@ -56,6 +55,18 @@ public class Student implements Comparable<Student> {
     
     public void setName(String name) {
         this.name = name;
+    }
+
+    public int getAge() {
+        return age;
+    }
+
+    public void setAge(int age) {
+        if (!isValidAge(age)) {
+            throw new IllegalArgumentException("Age must be between 16 and 100");
+        }
+
+        this.age = age;
     }
     
     public String getEmail() {
@@ -84,15 +95,26 @@ public class Student implements Comparable<Student> {
         return email != null && email.contains("@") && email.contains(".");
     }
     
-    public static boolean isValidId(String Id)
+    public static boolean isValidId(String id)
     {
-        return Id.startsWith("STU");
+        return id.startsWith("STU");
     }
 
     @JsonIgnore
     public boolean isValidId()
     {
         return isValidId(studentId);
+    }
+
+    public static boolean isValidAge(int age)
+    {
+        return age >= 16 && age <= 100;
+    }
+
+    @JsonIgnore
+    public boolean isValidAge()
+    {
+        return isValidAge(age);
     }
 
     @Override

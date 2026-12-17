@@ -70,7 +70,7 @@ public class Course extends StudentRegistry
             if(findStudentById(student.getStudentId()) == null)
                 throw new RegistrationException("Student with number " + student.getStudentId() + " already exists." );
         }
-        catch (RegistrationException e){}
+        catch (RegistrationException e){System.err.println(e.getMessage());}
         super.addStudent(student);
     }
 }
