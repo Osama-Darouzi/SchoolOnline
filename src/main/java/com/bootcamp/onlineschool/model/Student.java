@@ -1,7 +1,11 @@
 package com.bootcamp.onlineschool.model;
 
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
+import com.bootcamp.onlineschool.Exceptions.EnrollmentException;
+import com.bootcamp.onlineschool.Exceptions.NotEnrolledException;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -19,24 +23,30 @@ public class Student implements Comparable<Student> {
     private String name;
     private int age;
     private String email;
+    private final Set<Course> enrolledCourses;
     private double gpa;
 
     @JsonCreator
     public Student() {
-        this("STU000", "Unknown", 0, "unknown@example.com", 0.0);
+        this("STU000", "Unknown", 0, "unknown@example.com", null, 0.0);
     }
     
     // Constructor with required fields
     public Student(String studentId, String name, int age, String email) {
-        this(studentId, name, age, email, 0.0);
+        this(studentId, name, age, email, null, 0.0);
+    }
+
+    public Student(String studentId, String name, int age, String email, double gpa) {
+        this(studentId, name, age, email, null, gpa );
     }
     
     // Constructor with all fields
-    public Student(String studentId, String name, int age, String email, double gpa) {
+    public Student(String studentId, String name, int age, String email, Set<Course> enrolledCourses, double gpa) {
         this.studentId = studentId;
         this.name = name;
         this.age = age;
         this.email = email;
+        this.enrolledCourses = enrolledCourses != null ? new HashSet<>(enrolledCourses) : new HashSet<>();
         this.gpa = gpa;
     }
     
@@ -75,6 +85,10 @@ public class Student implements Comparable<Student> {
     
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public Set<Course> getEnrolledCourses() {
+        return new HashSet<>(enrolledCourses);
     }
     
     public double getGpa() {
@@ -126,8 +140,44 @@ public class Student implements Comparable<Student> {
         return isValidAge(age);
     }
 
+    public boolean isEnrolledIn(Course course)
+    {
+        return enrolledCourses.contains(course);
+    }
+    
+    public boolean isEnrolledIn(String courseId)
+    {
+        return enrolledCourses.stream().anyMatch(c -> c.getCourseId().equals(courseId));
+    }
+
+    public void enrollInCourse(Course course) throws EnrollmentException
+    {
+        if(course == null)
+            throw new IllegalArgumentException("Course cannot be null");
+        if(isEnrolledIn(course))
+            throw new EnrollmentException("Student is already enrolled in this course");
+
+        enrolledCourses.add(course);
+    }
+
+    public void dropCourse(Course course) throws NotEnrolledException
+    {
+        if(course == null)
+            throw new IllegalArgumentException("Course cannot be null");
+        if(!isEnrolledIn(course))
+            throw new NotEnrolledException("Student is not enrolled in this course");
+
+        enrolledCourses.remove(course);
+    }
+
+    public int getTotalCredits()
+    {
+        return enrolledCourses.stream().mapToInt(Course::getCredits).sum();
+    }
+
     @Override
-    public String toString() {
+    public String toString() 
+    {
         ObjectMapper mapper = new ObjectMapper();
         try
         {
@@ -140,7 +190,8 @@ public class Student implements Comparable<Student> {
     }
     
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(Object o) 
+    {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Student student = (Student) o;
@@ -148,12 +199,14 @@ public class Student implements Comparable<Student> {
     }
     
     @Override
-    public int hashCode() {
+    public int hashCode() 
+    {
         return Objects.hash(studentId);
     }
 
     @Override
-    public int compareTo(Student other) {
+    public int compareTo(Student other) 
+    {
         int cmp = Double.compare(other.gpa, gpa);
         if(cmp != 0) 
             return cmp;

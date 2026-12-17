@@ -2,6 +2,9 @@ package com.bootcamp.onlineschool.model;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import com.bootcamp.onlineschool.Exceptions.*;
+
 import org.junit.jupiter.api.DisplayName;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -18,10 +21,14 @@ import static org.junit.jupiter.api.Assertions.*;
 public class StudentTest {
     
     private Student student;
+    private Course course1, course2, course3;
     
     @BeforeEach
     public void setUp() {
         student = new Student("STU001", "John Doe",16 , "john@school.edu");
+        course1 = new Course("CS101", "Introduction to Computer Science", 3);
+        course2 = new Course("MATH201", "Calculus I", 5);
+        course3 = new Course("ENG301", "English Literature", 2);
     }
     
     @Test
@@ -85,7 +92,44 @@ public class StudentTest {
         assertEquals("Jane Doe", student.getName());
         assertEquals("jane@school.edu", student.getEmail());
     }
-    
+
+    @Test
+    @DisplayName("Should enroll courses correctly")
+    public void testEnrollCourse() throws EnrollmentException 
+    {
+        student.enrollInCourse(course1);
+        assertTrue(student.getEnrolledCourses().contains(course1));
+
+        // Enrolling in the same course again should throw exception
+        assertThrows(EnrollmentException.class, () -> student.enrollInCourse(course1)); 
+        assertThrows(IllegalArgumentException.class, () -> student.enrollInCourse(null));
+    }
+
+    @Test
+    @DisplayName("Should drop courses correctly")
+    public void testDroppingCourse() throws EnrollmentException, NotEnrolledException
+    {
+        student.enrollInCourse(course1);
+        student.dropCourse(course1);
+
+        assertFalse(student.getEnrolledCourses().contains(course1));
+
+        // Dropping a course not enrolled in should throw exception
+        assertThrows(NotEnrolledException.class, () -> student.dropCourse(course2)); 
+        assertThrows(IllegalArgumentException.class, () -> student.dropCourse(null));
+    }
+
+    @Test
+    @DisplayName("Should calculate total credits correctly")
+    public void testTotalCredits() throws EnrollmentException
+    {
+        student.enrollInCourse(course1);
+        student.enrollInCourse(course2);
+        student.enrollInCourse(course3);
+
+        assertEquals(10, student.getTotalCredits());
+    }
+
     @Test
     @DisplayName("Should generate correct toString representation")
     public void testToString() {
