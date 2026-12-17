@@ -2,6 +2,11 @@ package com.bootcamp.onlineschool.model;
 
 import java.util.Objects;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 /**
  * Student class demonstrating:
  * - Encapsulation (private fields, public getters/setters)
@@ -14,6 +19,11 @@ public class Student implements Comparable<Student> {
     private String name;
     private String email;
     private double gpa;
+
+    @JsonCreator
+    public Student() {
+        
+    }
     
     // Constructor with required fields
     public Student(String studentId, String name, String email) {
@@ -69,6 +79,7 @@ public class Student implements Comparable<Student> {
     }
     
     // Validate email format
+    @JsonIgnore 
     public boolean isValidEmail() {
         return email != null && email.contains("@") && email.contains(".");
     }
@@ -78,6 +89,7 @@ public class Student implements Comparable<Student> {
         return Id.startsWith("STU");
     }
 
+    @JsonIgnore
     public boolean isValidId()
     {
         return isValidId(studentId);
@@ -85,8 +97,15 @@ public class Student implements Comparable<Student> {
 
     @Override
     public String toString() {
-        return String.format("Student{id='%s', name='%s', email='%s', gpa=%.2f}", 
-                studentId, name, email, gpa);
+        ObjectMapper mapper = new ObjectMapper();
+        try
+        {
+            return mapper.writeValueAsString(this);
+        }
+        catch(JsonProcessingException e)
+        {
+            return "Failed";
+        }
     }
     
     @Override

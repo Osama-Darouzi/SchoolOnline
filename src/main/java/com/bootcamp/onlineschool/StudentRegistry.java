@@ -13,12 +13,17 @@ import java.util.stream.Collectors;
  * - Sorting
  */
 public class StudentRegistry {
-    private List<Student> students;
-    private Map<String, Student> studentMap;
+    protected List<Student> students;
+    protected Map<String, Student> studentMap;
     
     public StudentRegistry() {
         this.students = new ArrayList<>();
         this.studentMap = new HashMap<>();
+    }
+
+    public StudentRegistry(StudentRegistry other) {
+        this.students = new ArrayList<>(other.students);
+        this.studentMap = new HashMap<>(other.studentMap);
     }
     
     /**
