@@ -90,9 +90,18 @@ public class Student implements Comparable<Student> {
     }
     
     // Validate email format
+    public static boolean isValidEmail(String email) {
+        if(email == null) return false;
+        
+        var emailSplit = email.split("@");
+        if(emailSplit.length != 2) return false;
+        return emailSplit[1].equals("school.edu");
+    }
+    
     @JsonIgnore 
-    public boolean isValidEmail() {
-        return email != null && email.contains("@") && email.contains(".");
+    public boolean isValidEmail()
+    {
+        return isValidEmail(email);
     }
     
     public static boolean isValidId(String id)

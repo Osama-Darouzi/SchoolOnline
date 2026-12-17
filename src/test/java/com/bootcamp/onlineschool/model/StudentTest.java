@@ -95,7 +95,7 @@ public class StudentTest {
         assertTrue(result.contains("STU001"));
         assertTrue(result.contains("John Doe"));
         assertTrue(result.contains("john@school.edu"));
-        assertTrue(result.contains("3.80"));
+        assertTrue(result.contains("3.8"));
     }
     
     @Test

@@ -55,6 +55,16 @@ public class StudentRegistryTest {
         Student invalidStudent = new Student("STU004", "Invalid", 16, "invalid-email");
         assertThrows(IllegalArgumentException.class, () -> registry.addStudent(invalidStudent));
     }
+    @Test
+    @DisplayName("Email domain validation")
+    public void testEmailDomainValidation()
+    {
+        assertTrue(Student.isValidEmail("student@school.edu"));
+        assertTrue(Student.isValidEmail("john.doe@school.edu"));
+        
+        assertFalse(Student.isValidEmail("student@gmail.com"));
+        assertFalse(Student.isValidEmail("student@school.com"));
+    }
     
     @Test
     @DisplayName("Should find student by ID")
