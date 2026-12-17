@@ -61,7 +61,7 @@ public class StudentRegistryTest {
     {
         assertTrue(Student.isValidEmail("student@school.edu"));
         assertTrue(Student.isValidEmail("john.doe@school.edu"));
-        
+
         assertFalse(Student.isValidEmail("student@gmail.com"));
         assertFalse(Student.isValidEmail("student@school.com"));
     }
@@ -93,6 +93,19 @@ public class StudentRegistryTest {
         
         List<Student> allResults = registry.findStudentsByName("a");
         assertEquals(2, allResults.size()); // Alice and Charlie
+    }
+
+    @Test
+    @DisplayName("Shhould find email with case-insensitivity")
+    public void testFindStudentByEmail()
+    {
+        registry.addStudents(student1, student2, student3);
+
+        assertNotNull(registry.findStudentByEmail("alice@school.edu"));
+        assertNotNull(registry.findStudentByEmail("ALICE@school.edu"));
+        assertNull(registry.findStudentByEmail("john.doe@school.edu"));
+        assertNull(registry.findStudentByEmail(null));
+        assertNull(registry.findStudentByEmail(""));
     }
     
     @Test

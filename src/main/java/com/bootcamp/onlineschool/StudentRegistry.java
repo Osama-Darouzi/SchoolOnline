@@ -41,8 +41,18 @@ public class StudentRegistry {
         if (!student.isValidEmail()) {
             throw new IllegalArgumentException("Invalid email format");
         }
+
+        if(findStudentById(student.getStudentId()) != null)
+            return;
+
         students.add(student);
         studentMap.put(student.getStudentId(), student);
+    }
+
+    public void addStudents(Student... students) {
+        for (Student student : students) {
+            addStudent(student);
+        }
     }
     
     /**
@@ -71,6 +81,17 @@ public class StudentRegistry {
         return students.stream()
                 .filter(s -> s.getName().toLowerCase().contains(name.toLowerCase()))
                 .collect(Collectors.toList());
+    }
+
+    public Student findStudentByEmail(String email) {
+        if(email == null || email.isBlank()) {
+            return null;
+        }
+        
+        return students.stream()
+                    .filter(s -> s.getEmail().equalsIgnoreCase(email))
+                    .findFirst()
+                    .orElse(null);
     }
     
     /**
