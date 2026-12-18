@@ -35,7 +35,7 @@ public class StudentTest {
     @DisplayName("Should create student with valid data")
     public void testStudentCreation() {
         assertNotNull(student);
-        assertEquals("STU001", student.getStudentId());
+        assertEquals("STU001", student.getId());
         assertEquals("John Doe", student.getName());
         assertEquals("john@school.edu", student.getEmail());
         assertEquals(0.0, student.getGpa());
@@ -95,19 +95,19 @@ public class StudentTest {
 
     @Test
     @DisplayName("Should enroll courses correctly")
-    public void testEnrollCourse() throws EnrollmentException 
+    public void testEnrollCourse() throws AlreadyAssignedException 
     {
         student.enrollInCourse(course1);
         assertTrue(student.isEnrolledIn(course1));
 
         // Enrolling in the same course again should throw exception
-        assertThrows(EnrollmentException.class, () -> student.enrollInCourse(course1)); 
+        assertThrows(AlreadyAssignedException.class, () -> student.enrollInCourse(course1)); 
         assertThrows(IllegalArgumentException.class, () -> student.enrollInCourse(null));
     }
 
     @Test
     @DisplayName("Should drop courses correctly")
-    public void testDroppingCourse() throws EnrollmentException, NotEnrolledException
+    public void testDroppingCourse() throws AlreadyAssignedException, NotAssignedException
     {
         student.enrollInCourse(course1);
         student.dropCourse(course1);
@@ -115,13 +115,13 @@ public class StudentTest {
         assertFalse(student.isEnrolledIn(course1));
 
         // Dropping a course not enrolled in should throw exception
-        assertThrows(NotEnrolledException.class, () -> student.dropCourse(course2)); 
+        assertThrows(NotAssignedException.class, () -> student.dropCourse(course2)); 
         assertThrows(IllegalArgumentException.class, () -> student.dropCourse(null));
     }
 
     @Test
     @DisplayName("Should calculate total credits correctly")  
-    public void testTotalCredits() throws EnrollmentException
+    public void testTotalCredits() throws AlreadyAssignedException
     {
         student.enrollInCourse(course1);
         student.enrollInCourse(course2);
@@ -132,7 +132,7 @@ public class StudentTest {
 
     @Test
     @DisplayName("Should assign grades correctly")
-    public void testAssignGrade() throws EnrollmentException, NotEnrolledException
+    public void testAssignGrade() throws AlreadyAssignedException, NotAssignedException
     {
         student.enrollInCourse(course1);
         assertDoesNotThrow(() -> student.setGrade(course1, "A"));
@@ -148,7 +148,7 @@ public class StudentTest {
         assertThrows(InvalidGradeException.class, () -> Student.mapGrade(null));
 
         // Assigning grade to a course not enrolled in should throw exception
-        assertThrows(NotEnrolledException.class, () -> student.setGrade(course3, "B")); 
+        assertThrows(NotAssignedException.class, () -> student.setGrade(course3, "B")); 
         
         assertThrows(IllegalArgumentException.class, () -> student.setGrade(null, "A"));
     }
@@ -162,7 +162,7 @@ public class StudentTest {
 
     @Test
     @DisplayName("Should calculate GPA for mixed grades correctly")
-    public void testCalculateGpaMixed() throws EnrollmentException, NotEnrolledException, InvalidGradeException
+    public void testCalculateGpaMixed() throws AlreadyAssignedException, NotAssignedException, InvalidGradeException
     {
         student.enrollInCourse(course1);
         student.enrollInCourse(course2);
@@ -178,7 +178,7 @@ public class StudentTest {
 
     @Test
     @DisplayName("Should calculate GPA for Perfect grades correctly")
-    public void testCalculateGpaPerfect() throws EnrollmentException, NotEnrolledException, InvalidGradeException
+    public void testCalculateGpaPerfect() throws AlreadyAssignedException, NotAssignedException, InvalidGradeException
     {
         student.enrollInCourse(course1);
         student.enrollInCourse(course2);

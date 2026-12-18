@@ -42,11 +42,11 @@ public class StudentRegistry {
             throw new IllegalArgumentException("Invalid email format");
         }
 
-        if(findStudentById(student.getStudentId()) != null)
+        if(findStudentById(student.getId()) != null)
             return;
 
         students.add(student);
-        studentMap.put(student.getStudentId(), student);
+        studentMap.put(student.getId(), student);
     }
 
     public void addStudents(Student... students) {

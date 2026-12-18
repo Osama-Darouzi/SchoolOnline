@@ -1,14 +1,12 @@
 package com.bootcamp.onlineschool.model;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
-import com.bootcamp.onlineschool.Exceptions.EnrollmentException;
+import com.bootcamp.onlineschool.Exceptions.AlreadyAssignedException;
 import com.bootcamp.onlineschool.Exceptions.InvalidGradeException;
-import com.bootcamp.onlineschool.Exceptions.NotEnrolledException;
+import com.bootcamp.onlineschool.Exceptions.NotAssignedException;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -21,11 +19,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  * - toString() method
  * - equals() and hashCode() methods
  */
-public class Student implements Comparable<Student> {
-    private String studentId;
-    private String name;
+public class Student extends User implements Comparable<Student> {
     private int age;
-    private String email;
     private final Map<Course, String> enrolledCourses;
     private double gpa;
 
@@ -35,41 +30,23 @@ public class Student implements Comparable<Student> {
     }
     
     // Constructor with required fields
-    public Student(String studentId, String name, int age, String email) {
-        this(studentId, name, age, email, null, 0.0);
+    public Student(String id, String name, int age, String email) {
+        this(id, name, age, email, null, 0.0);
     }
 
-    public Student(String studentId, String name, int age, String email, double gpa) {
-        this(studentId, name, age, email, null, gpa );
+    public Student(String id, String name, int age, String email, double gpa) {
+        this(id, name, age, email, null, gpa );
     }
     
     // Constructor with all fields
-    public Student(String studentId, String name, int age, String email, Map<Course, String> enrolledCourses, double gpa) {
-        this.studentId = studentId;
-        this.name = name;
+    public Student(String id, String name, int age, String email, Map<Course, String> enrolledCourses, double gpa) {
+        super(id, name, email);
         this.age = age;
-        this.email = email;
         this.enrolledCourses = enrolledCourses != null ? new HashMap<>(enrolledCourses) : new HashMap<>();
         this.gpa = gpa;
     }
     
     // Getters and Setters
-    public String getStudentId() {
-        return studentId;
-    }
-    
-    public void setStudentId(String studentId) {
-        this.studentId = studentId;
-    }
-    
-    public String getName() {
-        return name;
-    }
-    
-    public void setName(String name) {
-        this.name = name;
-    }
-
     public int getAge() {
         return age;
     }
@@ -80,14 +57,6 @@ public class Student implements Comparable<Student> {
         }
 
         this.age = age;
-    }
-    
-    public String getEmail() {
-        return email;
-    }
-    
-    public void setEmail(String email) {
-        this.email = email;
     }
 
     public Map<Course, String> getEnrolledCourses() {
@@ -129,7 +98,7 @@ public class Student implements Comparable<Student> {
     @JsonIgnore
     public boolean isValidId()
     {
-        return isValidId(studentId);
+        return isValidId(id);
     }
 
     public static boolean isValidAge(int age)
@@ -153,32 +122,32 @@ public class Student implements Comparable<Student> {
         return enrolledCourses.keySet().stream().anyMatch(c -> c.getCourseId().equals(courseId));
     }
 
-    public void enrollInCourse(Course course) throws EnrollmentException
+    public void enrollInCourse(Course course) throws AlreadyAssignedException
     {
         if(course == null)
             throw new IllegalArgumentException("Course cannot be null");
         if(isEnrolledIn(course))
-            throw new EnrollmentException("Student is already enrolled in this course");
+            throw new AlreadyAssignedException("Student is already enrolled in this course");
 
         enrolledCourses.put(course, null);
     }
 
-    public void dropCourse(Course course) throws NotEnrolledException
+    public void dropCourse(Course course) throws NotAssignedException
     {
         if(course == null)
             throw new IllegalArgumentException("Course cannot be null");
         if(!isEnrolledIn(course))
-            throw new NotEnrolledException("Student is not enrolled in this course");
+            throw new NotAssignedException("Student is not enrolled in this course");
 
         enrolledCourses.remove(course);
     }
 
-    public void setGrade(Course course, String grade) throws NotEnrolledException, InvalidGradeException
+    public void setGrade(Course course, String grade) throws NotAssignedException, InvalidGradeException
     {
         if(course == null)
             throw new IllegalArgumentException("Course cannot be null");
         if(!isEnrolledIn(course))
-            throw new NotEnrolledException("Student is not enrolled in this course");
+            throw new NotAssignedException("Student is not enrolled in this course");
 
         if (grade != null) 
             mapGrade(grade); // Just to validate the grade before assigning it
@@ -186,12 +155,12 @@ public class Student implements Comparable<Student> {
         enrolledCourses.put(course, grade);
     }
 
-    public String getGrade(Course course) throws NotEnrolledException
+    public String getGrade(Course course) throws NotAssignedException
     {
         if(course == null)
             throw new IllegalArgumentException("Course cannot be null");
         if(!isEnrolledIn(course))
-            throw new NotEnrolledException("Student is not enrolled in this course");
+            throw new NotAssignedException("Student is not enrolled in this course");
 
         return enrolledCourses.get(course);
     }
@@ -250,6 +219,11 @@ public class Student implements Comparable<Student> {
     }
 
     @Override
+    public String getRole() {
+        return "Student";
+    }
+
+    @Override
     public String toString() 
     {
         ObjectMapper mapper = new ObjectMapper();
@@ -269,13 +243,13 @@ public class Student implements Comparable<Student> {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Student student = (Student) o;
-        return Objects.equals(studentId, student.studentId);
+        return Objects.equals(id, student.id);
     }
     
     @Override
     public int hashCode() 
     {
-        return Objects.hash(studentId);
+        return Objects.hash(id);
     }
 
     @Override
@@ -289,6 +263,8 @@ public class Student implements Comparable<Student> {
         if(cmp != 0)
             return cmp;
 
-        return studentId.compareTo(other.studentId);
+        return id.compareTo(other.id);
     }
+
+
 }

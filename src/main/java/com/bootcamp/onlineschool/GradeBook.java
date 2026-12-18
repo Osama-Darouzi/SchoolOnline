@@ -11,12 +11,12 @@ public class GradeBook
 
     public GradeBook() 
     {
-        this.grades = new TreeMap<>((s1, s2) -> s1.getStudentId().compareTo(s2.getStudentId()));
+        this.grades = new TreeMap<>((s1, s2) -> s1.getId().compareTo(s2.getId()));
     }
 
     public GradeBook(Map<Student, Double> grades) 
     {
-        this.grades = new TreeMap<>((s1, s2) -> s1.getStudentId().compareTo(s2.getStudentId()));
+        this.grades = new TreeMap<>((s1, s2) -> s1.getId().compareTo(s2.getId()));
         this.grades.putAll(grades);
     }
 
