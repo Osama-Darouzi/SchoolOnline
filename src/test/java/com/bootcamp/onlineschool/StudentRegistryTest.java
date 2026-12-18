@@ -107,7 +107,55 @@ public class StudentRegistryTest {
         assertNull(registry.findStudentByEmail(null));
         assertNull(registry.findStudentByEmail(""));
     }
-    
+
+    @Test
+    @DisplayName("Should find students by GPA in range correctly")
+    public void testFindStudentsByGpaRange()
+    {
+        registry.addStudents(student1, student2, student3);
+
+        // Inclusive range test
+        var results = registry.findStudentsByGpaRange(3.5, 3.8);
+        assertEquals(2, results.size());
+        assertEquals("Alice Johnson", results.get(0).getName());
+        assertEquals("Bob Smith", results.get(1).getName());
+
+        // All students in range
+        results = registry.findStudentsByGpaRange(1, 4);
+        assertEquals(3, results.size());
+
+        // No students in range
+        results = registry.findStudentsByGpaRange(0, 1);
+        assertEquals(0, results.size());
+
+        // Invalid range test
+        assertThrows(IllegalArgumentException.class, () -> registry.findStudentsByGpaRange(3.8, 3.5));
+        assertThrows(IllegalArgumentException.class, () -> registry.findStudentsByGpaRange(-1.0, 3.0));
+        assertThrows(IllegalArgumentException.class, () -> registry.findStudentsByGpaRange(3.0, 5.0));
+    }
+
+    @Test
+    @DisplayName("Should find students by email domain")
+    public void testFindStudentsByEmailDomain() 
+    {
+        registry.addStudents(student1, student2, student3);
+
+        List<Student> results = registry.findStudentsByEmailDomain("school.edu");
+        assertEquals(3, results.size());
+
+        results = registry.findStudentsByEmailDomain("School.Edu");
+        assertEquals(0, results.size());
+
+        // Invalid domain tests
+        assertThrows(IllegalArgumentException.class, () -> registry.findStudentsByEmailDomain(null));
+        assertThrows(IllegalArgumentException.class, () -> registry.findStudentsByEmailDomain(""));
+
+        // Empty Registry test
+        registry.clear();
+        results = registry.findStudentsByEmailDomain("school.edu");
+        assertEquals(0, results.size());
+    }
+
     @Test
     @DisplayName("Should remove student from registry")
     public void testRemoveStudent() {

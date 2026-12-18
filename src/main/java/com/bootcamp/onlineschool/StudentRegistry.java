@@ -93,6 +93,32 @@ public class StudentRegistry {
                     .findFirst()
                     .orElse(null);
     }
+
+    public List<Student> findStudentsByGpaRange(double min, double max)
+    {
+        if(min > max) {
+            throw new IllegalArgumentException("Minimum GPA cannot be greater than maximum GPA");
+        }
+
+        if(min < 0.0 || max > 4.0) {
+            throw new IllegalArgumentException("GPA must be between 0.0 and 4.0");
+        }
+
+        return students.stream()
+                .filter(s -> s.getGpa() >= min && s.getGpa() <= max)
+                .toList();
+    }
+
+    public List<Student> findStudentsByEmailDomain(String domain)
+    {
+        if(domain == null || domain.isBlank()) {
+            throw new IllegalArgumentException("Domain cannot be null or empty");
+        }
+
+        return students.stream()
+                .filter(student -> student.getEmail().endsWith('@' + domain))
+                .toList();
+    }
     
     /**
      * Get all students sorted by name
