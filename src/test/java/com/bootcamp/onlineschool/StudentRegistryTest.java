@@ -1,5 +1,8 @@
 package com.bootcamp.onlineschool;
 
+import com.bootcamp.onlineschool.Comparators.StudentEmailDomainComparator;
+import com.bootcamp.onlineschool.Comparators.StudentGpaNameComparator;
+import com.bootcamp.onlineschool.Comparators.StudentNameComparator;
 import com.bootcamp.onlineschool.model.Student;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -211,6 +214,61 @@ public class StudentRegistryTest {
         
         List<Student> veryHighGpa = registry.getStudentsWithHighGpa(3.9);
         assertEquals(1, veryHighGpa.size());
+    }
+
+    @Test
+    @DisplayName("Should sort with custome comparator correctly")
+    public void testCustomComparator()
+    {
+        registry.addStudents(student1, student2, student3);
+
+        var sorted = registry.getAllStudentsSorted(new StudentNameComparator());
+
+        assertEquals(List.of("Alice Johnson", "Bob Smith", "Charlie Brown"),
+                     sorted.stream().map(Student::getName).toList());
+
+        sorted = registry.getAllStudentsSorted(new StudentGpaNameComparator());
+
+        assertEquals(List.of("STU003", "STU001", "STU002"), sorted.stream().map(Student::getId).toList());
+
+        registry.findStudentByEmail("charlie@school.edu").setEmail("charlie@aschool.edu");
+        sorted = registry.getAllStudentsSorted(new StudentEmailDomainComparator());
+
+        assertEquals(List.of("STU003", "STU001", "STU002")
+                    , sorted.stream().map(Student::getId).toList());
+
+    }
+
+    @Test
+    @DisplayName("Should handle edge cases")
+    public void testCustomSortEdgeCases() {
+        assertTrue(registry.getAllStudentsSorted(new StudentNameComparator()).isEmpty());
+
+        registry.addStudent(student1);
+        assertEquals(
+                List.of(student1),
+                registry.getAllStudentsSorted(new StudentNameComparator())
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> registry.getAllStudentsSorted(null)
+        );
+    }
+
+    @Test
+    @DisplayName("Should sort students using custom gpa then name comparator")
+    public void testGpaThenNameComparator()
+    {
+        Student zoe = new Student("STU004", "Zoe", 20, "zoe@school.edu", 3.8);
+        Student alex = new Student("STU005", "Alex", 20, "alex@school.edu", 3.8);
+        Student mina = new Student("STU006", "Mina", 20, "mina@school.edu", 3.9);
+
+        registry.addStudents(zoe, alex, mina);
+
+        var sorted = registry.getAllStudentsSorted(new StudentGpaNameComparator());
+
+        assertEquals(List.of("Mina", "Alex", "Zoe"), sorted.stream().map(Student::getName).toList());
     }
     
     @Test

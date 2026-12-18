@@ -146,6 +146,14 @@ public class StudentRegistry {
                 .filter(s -> s.getGpa() >= threshold)
                 .collect(Collectors.toList());
     }
+
+    public List<Student> getAllStudentsSorted(Comparator<Student> comparator)
+    {
+        if(comparator == null)
+            throw new IllegalArgumentException("Comparator cannot be null");
+
+        return students.stream().sorted(comparator).toList();
+    }
     
     /**
      * Display all students
