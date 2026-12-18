@@ -1,10 +1,13 @@
 package com.bootcamp.onlineschool.model;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
 import com.bootcamp.onlineschool.Exceptions.EnrollmentException;
+import com.bootcamp.onlineschool.Exceptions.InvalidGradeException;
 import com.bootcamp.onlineschool.Exceptions.NotEnrolledException;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -23,7 +26,7 @@ public class Student implements Comparable<Student> {
     private String name;
     private int age;
     private String email;
-    private final Set<Course> enrolledCourses;
+    private final Map<Course, String> enrolledCourses;
     private double gpa;
 
     @JsonCreator
@@ -41,12 +44,12 @@ public class Student implements Comparable<Student> {
     }
     
     // Constructor with all fields
-    public Student(String studentId, String name, int age, String email, Set<Course> enrolledCourses, double gpa) {
+    public Student(String studentId, String name, int age, String email, Map<Course, String> enrolledCourses, double gpa) {
         this.studentId = studentId;
         this.name = name;
         this.age = age;
         this.email = email;
-        this.enrolledCourses = enrolledCourses != null ? new HashSet<>(enrolledCourses) : new HashSet<>();
+        this.enrolledCourses = enrolledCourses != null ? new HashMap<>(enrolledCourses) : new HashMap<>();
         this.gpa = gpa;
     }
     
@@ -87,8 +90,8 @@ public class Student implements Comparable<Student> {
         this.email = email;
     }
 
-    public Set<Course> getEnrolledCourses() {
-        return new HashSet<>(enrolledCourses);
+    public Map<Course, String> getEnrolledCourses() {
+        return new HashMap<>(enrolledCourses);
     }
     
     public double getGpa() {
@@ -142,12 +145,12 @@ public class Student implements Comparable<Student> {
 
     public boolean isEnrolledIn(Course course)
     {
-        return enrolledCourses.contains(course);
+        return enrolledCourses.containsKey(course);
     }
     
     public boolean isEnrolledIn(String courseId)
     {
-        return enrolledCourses.stream().anyMatch(c -> c.getCourseId().equals(courseId));
+        return enrolledCourses.keySet().stream().anyMatch(c -> c.getCourseId().equals(courseId));
     }
 
     public void enrollInCourse(Course course) throws EnrollmentException
@@ -157,7 +160,7 @@ public class Student implements Comparable<Student> {
         if(isEnrolledIn(course))
             throw new EnrollmentException("Student is already enrolled in this course");
 
-        enrolledCourses.add(course);
+        enrolledCourses.put(course, null);
     }
 
     public void dropCourse(Course course) throws NotEnrolledException
@@ -170,9 +173,80 @@ public class Student implements Comparable<Student> {
         enrolledCourses.remove(course);
     }
 
+    public void setGrade(Course course, String grade) throws NotEnrolledException, InvalidGradeException
+    {
+        if(course == null)
+            throw new IllegalArgumentException("Course cannot be null");
+        if(!isEnrolledIn(course))
+            throw new NotEnrolledException("Student is not enrolled in this course");
+
+        if (grade != null) 
+            mapGrade(grade); // Just to validate the grade before assigning it
+                
+        enrolledCourses.put(course, grade);
+    }
+
+    public String getGrade(Course course) throws NotEnrolledException
+    {
+        if(course == null)
+            throw new IllegalArgumentException("Course cannot be null");
+        if(!isEnrolledIn(course))
+            throw new NotEnrolledException("Student is not enrolled in this course");
+
+        return enrolledCourses.get(course);
+    }
+
     public int getTotalCredits()
     {
-        return enrolledCourses.stream().mapToInt(Course::getCredits).sum();
+        return enrolledCourses.keySet().stream().mapToInt(Course::getCredits).sum();
+    }
+
+    public static double mapGrade(String grade) throws InvalidGradeException
+    {
+        if(grade == null)
+            throw new InvalidGradeException("Grade cannot be null when mapping");
+        
+        if(grade.length() != 1)
+            throw new InvalidGradeException("Grade must be a single character: " + grade);
+
+        char gradeChar = grade.charAt(0);
+        if(gradeChar < 'A' || gradeChar > 'F' || gradeChar == 'E')
+            throw new InvalidGradeException("Invalid grade: " + grade);
+
+        return 4.0 - (gradeChar - 'A' + (gradeChar == 'F' ? 1 : 0));
+    }
+
+    public static double calculateGpa(Map<Course, String> grades) throws InvalidGradeException
+    {
+        if(grades == null)
+            throw new IllegalArgumentException("Grades map cannot be null when calculating GPA");
+
+        double weightedSum = 0.0;
+        int totalCredits = 0;
+        
+        for(var entry : grades.entrySet())
+        {
+            if(entry.getKey() == null)
+                throw new IllegalArgumentException("Course cannot be null when calculating GPA");
+
+            if(entry.getValue() == null)
+                continue;
+
+            double gradeValue = mapGrade(entry.getValue());
+            weightedSum += gradeValue * entry.getKey().getCredits();
+            totalCredits += entry.getKey().getCredits();
+        }
+
+        if(totalCredits == 0)
+            return 0.0;
+
+        return weightedSum / totalCredits;
+    }
+
+    public double calculateGpa() throws InvalidGradeException
+    {
+        setGpa(calculateGpa(enrolledCourses));
+        return gpa;
     }
 
     @Override
