@@ -36,7 +36,7 @@ public class OnlineSchoolApplication {
 
         System.out.println("All Students before saving file:");
         registry.displayAllStudents();
-        System.out.println("\nTotal students: " + registry.getStudentCount());
+        System.out.println("\nTotal students: " + registry.count());
         
         // Search for a student
         System.out.println("\nSearching for student with ID 'STU002':");

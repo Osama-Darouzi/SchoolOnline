@@ -40,10 +40,10 @@ public class StudentRegistryTest {
     @DisplayName("Should add students to registry")
     public void testAddStudent() {
         registry.addStudent(student1);
-        assertEquals(1, registry.getStudentCount());
+        assertEquals(1, registry.count());
         
         registry.addStudent(student2);
-        assertEquals(2, registry.getStudentCount());
+        assertEquals(2, registry.count());
     }
     
     @Test
@@ -164,11 +164,11 @@ public class StudentRegistryTest {
     public void testRemoveStudent() {
         registry.addStudent(student1);
         registry.addStudent(student2);
-        assertEquals(2, registry.getStudentCount());
+        assertEquals(2, registry.count());
         
         boolean removed = registry.removeStudent("STU001");
         assertTrue(removed);
-        assertEquals(1, registry.getStudentCount());
+        assertEquals(1, registry.count());
         
         boolean notRemoved = registry.removeStudent("STU999");
         assertFalse(notRemoved);
@@ -270,6 +270,92 @@ public class StudentRegistryTest {
 
         assertEquals(List.of("Mina", "Alex", "Zoe"), sorted.stream().map(Student::getName).toList());
     }
+
+    @Test
+    @DisplayName("Should get GPA distribution correctly")
+    public void testGetGpaDistribution()
+    {
+        student1.setGpa(4.0);
+        student2.setGpa(3.69);
+        student3.setGpa(2.69);
+        registry.addStudents(student1, student2, student3);
+        registry.addStudent(new Student("STU004", "Zoe", 20, "zoe@school.edu", 1.69));
+        registry.addStudent(new Student("STU005", "Alex", 20, "alex@school.edu", .99));
+        
+        registry.addStudent(new Student("STU006", "Mina", 20, "mina@school.edu", 3.7));
+        registry.addStudent(new Student("STU007", "John", 20, "john@school.edu", 2.7));
+        registry.addStudent(new Student("STU008", "Mark", 20, "mark@school.edu", 1.7));
+        registry.addStudent(new Student("STU009", "Sarah", 20, "sarah@school.edu", 1));
+        registry.addStudent(new Student("STU010", "Ahmad", 20, "ahmad@school.edu", 0));
+        
+        var map = registry.getGpaDistribution();
+        map.entrySet().forEach(entry -> assertEquals(2, entry.getValue()));
+
+
+        registry.clear();
+        map = registry.getGpaDistribution();
+        map.entrySet().forEach(entry -> assertEquals(0, entry.getValue()));
+
+        registry.addStudent(student1);
+        map = registry.getGpaDistribution();
+        map.entrySet().forEach(entry -> {
+            if(!entry.getKey().equals("A"))
+                assertEquals(0, entry.getValue());
+            else
+                assertEquals(1, entry.getValue());
+        });
+    }
+
+    @Test
+    @DisplayName("Should get top N students by GPA correctly")
+    public void testGetTopStudents()
+    {   
+        student1.setGpa(4.0);
+        student2.setGpa(3.5);
+        student3.setGpa(3.5);
+        registry.addStudents(student1, student2, student3);
+        registry.addStudent(new Student("STU004", "Zoe", 20, "zoe@school.edu", 3.5));
+        registry.addStudent(new Student("STU005", "Alex", 20, "alex@school.edu", 3.5));
+        
+        registry.addStudent(new Student("STU006", "Mina", 20, "mina@school.edu", 3.5));
+        registry.addStudent(new Student("STU007", "John", 20, "john@school.edu", 2.7));
+        registry.addStudent(new Student("STU008", "Mark", 20, "mark@school.edu", 1.7));
+        registry.addStudent(new Student("STU009", "Sarah", 20, "sarah@school.edu", 1));
+        registry.addStudent(new Student("STU010", "Ahmad", 20, "ahmad@school.edu", 0));
+
+        var top3 = registry.getTopStudents(3);
+        assertEquals(3, top3.size());
+        assertEquals(4.0, top3.get(0).getGpa());
+        assertEquals(3.5, top3.get(1).getGpa());
+        assertEquals(3.5, top3.get(2).getGpa());
+
+        var all = registry.getTopStudents(11);
+        assertEquals(10, all.size());
+
+        assertThrows(IllegalArgumentException.class, () -> registry.getTopStudents(0));
+        assertThrows(IllegalArgumentException.class, () -> registry.getTopStudents(-1));
+    }
+
+    @Test
+    @DisplayName("Should get students with GPA percentile correctly")
+    public void testGetStudentsWithGpaPercentile()
+    {
+        assertEquals(0, registry.getStudentsByGpaPercentile(50).size());
+
+        student1.setGpa(3.5);
+        student2.setGpa(3.0);
+        student3.setGpa(2.0);
+        registry.addStudents(student1, student2, student3);
+        registry.addStudent(new Student("STU004", "Zoe", 20, "zoe@school.edu", 1.5));
+        registry.addStudent(new Student("STU005", "Alex", 20, "alex@school.edu", 1));
+
+        assertThrows(IllegalArgumentException.class, () -> registry.getStudentsByGpaPercentile(-1));
+        assertThrows(IllegalArgumentException.class, () -> registry.getStudentsByGpaPercentile(150)); 
+
+        assertEquals(1, registry.getStudentsByGpaPercentile(100).size());
+        assertEquals(3, registry.getStudentsByGpaPercentile(50).size());
+        assertEquals(5, registry.getStudentsByGpaPercentile(0).size());
+    }
     
     @Test
     @DisplayName("Should calculate average GPA")
@@ -293,9 +379,9 @@ public class StudentRegistryTest {
     public void testClear() {
         registry.addStudent(student1);
         registry.addStudent(student2);
-        assertEquals(2, registry.getStudentCount());
+        assertEquals(2, registry.count());
         
         registry.clear();
-        assertEquals(0, registry.getStudentCount());
+        assertEquals(0, registry.count());
     }
 }

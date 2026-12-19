@@ -154,6 +154,54 @@ public class StudentRegistry {
 
         return students.stream().sorted(comparator).toList();
     }
+
+    public Map<String, Integer> getGpaDistribution()
+    {
+        return students.stream().collect(Collectors.groupingBy(s -> 
+            {
+                if(s.getGpa() >= 3.7) return "A";
+                if(s.getGpa() >= 2.7) return "B";
+                if(s.getGpa() >= 1.7) return "C";
+                if(s.getGpa() >= 1) return "D";
+                
+                return "F";
+            },
+            HashMap::new,
+            Collectors.summingInt(student -> 1)
+        ));
+    }
+
+    public List<Student> getTopStudents(int n)
+    {
+        if(n <= 0)
+            throw new IllegalArgumentException("Number of students must be greater than zero");
+
+        return students.stream().sorted().limit(n).toList();
+    }
+
+    /**
+     * 
+     * @param percentile
+     * @return Students above given percentile
+     */
+    public List<Student> getStudentsByGpaPercentile(double percentile)
+    {
+        if(percentile < 0 || percentile > 100) 
+            throw new IllegalArgumentException("Percentile must be between 0 and 100");
+        
+        var gpaValues = students.stream()
+                                .sorted(Comparator.comparingDouble(Student::getGpa))
+                                .mapToDouble(Student::getGpa)
+                                .toArray();
+
+        if(gpaValues.length == 0) {
+            return Collections.emptyList();
+        }
+
+        double value = percentile * gpaValues.length / 100;
+        int index = Math.max(0, (int) Math.ceil(value) - 1);
+        return students.stream().filter(s -> s.getGpa() >= gpaValues[index]).sorted().toList();
+    }
     
     /**
      * Display all students
@@ -169,7 +217,7 @@ public class StudentRegistry {
     /**
      * Get total number of students
      */
-    public int getStudentCount() {
+    public int count() {
         return students.size();
     }
     
