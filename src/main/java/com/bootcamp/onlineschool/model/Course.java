@@ -95,4 +95,9 @@ public class Course {
     public int hashCode() {
         return Objects.hash(courseId);
     }
+
+    public static final Course MATH = new Course("MATH101", "Mathematics", 3, "Dr. Smith", 30);
+    public static final Course PHYSICS = new Course("PHYS101", "Physics", 3, "Dr. Johnson", 30);
+    public static final Course CHEMISTRY = new Course("CHEM101", "Chemistry", 3, "Dr. Williams", 30);
+    public static final Course BIOLOGY = new Course("BIO101", "Biology", 3, "Dr. Brown", 30);
 }

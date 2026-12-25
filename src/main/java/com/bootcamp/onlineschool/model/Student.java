@@ -9,53 +9,21 @@ import java.util.Objects;
  * - toString() method
  * - equals() and hashCode() methods
  */
-public class Student {
-    private String studentId;
-    private String name;
-    private String email;
+public class Student extends User {
     private double gpa;
     
     // Constructor with required fields
-    public Student(String studentId, String name, String email) {
-        this.studentId = studentId;
-        this.name = name;
-        this.email = email;
-        this.gpa = 0.0;
+    public Student(String id, String name, String email) {
+        this(id, name, email, 0.0);
     }
     
     // Constructor with all fields
-    public Student(String studentId, String name, String email, double gpa) {
-        this.studentId = studentId;
-        this.name = name;
-        this.email = email;
+    public Student(String id, String name, String email, double gpa) {
+        super(id, name, email);
         this.gpa = gpa;
     }
     
     // Getters and Setters
-    public String getStudentId() {
-        return studentId;
-    }
-    
-    public void setStudentId(String studentId) {
-        this.studentId = studentId;
-    }
-    
-    public String getName() {
-        return name;
-    }
-    
-    public void setName(String name) {
-        this.name = name;
-    }
-    
-    public String getEmail() {
-        return email;
-    }
-    
-    public void setEmail(String email) {
-        this.email = email;
-    }
-    
     public double getGpa() {
         return gpa;
     }
@@ -69,26 +37,25 @@ public class Student {
     }
     
     // Validate email format
-    public boolean isValidEmail() {
+    public static boolean isValidEmail(String email) {
         return email != null && email.contains("@") && email.contains(".");
+    }
+
+    public boolean isValidEmail()
+    {
+        return isValidEmail(email);
     }
     
     @Override
     public String toString() {
         return String.format("Student{id='%s', name='%s', email='%s', gpa=%.2f}", 
-                studentId, name, email, gpa);
+                id, name, email, gpa);
     }
     
     @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Student student = (Student) o;
-        return Objects.equals(studentId, student.studentId);
+    public String getRole() {
+        return "Student";
     }
-    
-    @Override
-    public int hashCode() {
-        return Objects.hash(studentId);
-    }
+
+    public static final Student ALICE = new Student("STU001", "Alice Smith", "alice.smith@example.com", 3.5);
 }

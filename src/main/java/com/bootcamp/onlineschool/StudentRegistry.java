@@ -32,7 +32,7 @@ public class StudentRegistry {
             throw new IllegalArgumentException("Invalid email format");
         }
         students.add(student);
-        studentMap.put(student.getStudentId(), student);
+        studentMap.put(student.getId(), student);
     }
     
     /**
