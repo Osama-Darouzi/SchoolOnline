@@ -16,7 +16,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @DisplayName("Teacher Class Tests")
 public class TeacherTest {
 
-    static final String NO_BEFORE_EACH_TAG = "no-before-each";
+    static final String NO_BEFORE_EACH_TAG = "no-outer-before-each";
     Teacher teacher;
 
     @BeforeEach
