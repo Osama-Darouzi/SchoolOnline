@@ -3,6 +3,7 @@ package com.bootcamp.onlineschool;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvFileSource;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullSource;
@@ -139,4 +140,15 @@ public class StudentRegistryParameterizedTest {
             Student.LISA
         ));
     }
+
+    @ParameterizedTest
+    @CsvFileSource(resources = "/test-students.csv", numLinesToSkip = 1)
+    @DisplayName("Should add students from CSV file successfully")
+    void testAddStudentsFromCsvFile(String id, String name, String email, double gpa) {
+        Student studentFromCsv = new Student(id, name, email, gpa);
+        assertDoesNotThrow(() -> registry.addStudent(studentFromCsv));
+        assertNotNull(registry.findStudentById(id));
+    }
+
 }
+
