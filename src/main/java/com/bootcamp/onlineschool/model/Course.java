@@ -1,6 +1,10 @@
 package com.bootcamp.onlineschool.model;
 
+import java.util.ArrayDeque;
 import java.util.Objects;
+import java.util.Queue;
+
+import io.micrometer.common.lang.Nullable;
 
 /**
  * Course class demonstrating:
@@ -9,19 +13,27 @@ import java.util.Objects;
  * - Object equality
  */
 public class Course {
-    private String courseId;
-    private String courseName;
-    private int credits;
+    private final String courseId;
+    private final String courseName;
+    private final int credits;
     private String instructor;
-    private int maxStudents;
+    private final int maxStudents;
+    private final int maxCapacity;
     private int enrolledStudents;
-    
+    private final Queue<Student> waitlist;
+
     public Course(String courseId, String courseName, int credits, String instructor, int maxStudents) {
+        this(courseId, courseName, credits, instructor, maxStudents, 30);
+    }
+    
+    public Course(String courseId, String courseName, int credits, String instructor, int maxStudents, int maxCapacity) {
         this.courseId = courseId;
         this.courseName = courseName;
         this.credits = credits;
         this.instructor = instructor;
         this.maxStudents = maxStudents;
+        this.maxCapacity = maxCapacity;
+        this.waitlist = new ArrayDeque<>();
         this.enrolledStudents = 0;
     }
     
@@ -44,6 +56,10 @@ public class Course {
     public int getMaxStudents() {
         return maxStudents;
     }
+
+    public int getMaxCapacity() {
+        return maxCapacity;
+    }
     
     public int getEnrolledStudents() {
         return enrolledStudents;
@@ -57,7 +73,7 @@ public class Course {
         return enrolledStudents >= maxStudents;
     }
     
-    public boolean enrollStudent() {
+    public synchronized boolean enrollStudent() {
         if (isFull()) {
             return false;
         }
@@ -65,12 +81,42 @@ public class Course {
         return true;
     }
     
-    public boolean unenrollStudent() {
+    public synchronized boolean unenrollStudent() {
         if (enrolledStudents <= 0) {
             return false;
         }
+
+        if(!waitlist.isEmpty()) {
+            waitlist.poll(); 
+            return true;
+        }
+
         enrolledStudents--;
         return true;
+    }
+
+    public boolean addToWaitlist(Student student) {
+        if (student == null) {
+            throw new IllegalArgumentException("Student cannot be null");
+        }
+
+        if(!isFull()) {
+            return false;
+        }
+
+        if(waitlist.size() >= maxCapacity) {
+            return false;
+        }
+        
+        return waitlist.offer(student);
+    }
+
+    public @Nullable Student peekWaitlist() {
+        return waitlist.peek();
+    }
+
+    public Queue<Student> getWaitlist() {
+        return new ArrayDeque<>(waitlist);
     }
     
     public void setInstructor(String instructor) {
